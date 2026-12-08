@@ -40,13 +40,20 @@ for (const name of ['snapshot', 'openf1', 'jolpica']) {
 // paginated lap-position pull that follows.
 const MIN_GAP_MS = process.env.SNAPSHOT_NO_THROTTLE ? {} : { 'api.openf1.org': 2100, 'api.jolpi.ca': 800 };
 const lastRequest = {};
+
+// Jolpica requires clients to send an identifying User-Agent (app name and
+// version) and blocks default ones such as Node's "node" with HTTP 403:
+// https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md
+const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const USER_AGENT = `Undercut/${version} (+https://github.com/RifatIbnAlam/f1-strategy-hub)`;
+
 const realFetch = globalThis.fetch;
-globalThis.fetch = async (url, opts) => {
+globalThis.fetch = async (url, opts = {}) => {
   const host = new URL(url).host;
   const wait = (lastRequest[host] || 0) + (MIN_GAP_MS[host] || 0) - Date.now();
   if (wait > 0) await new Promise(r => setTimeout(r, wait));
   lastRequest[host] = Date.now();
-  return realFetch(url, opts);
+  return realFetch(url, { ...opts, headers: { 'User-Agent': USER_AGENT, ...opts.headers } });
 };
 
 const saved = new Map();

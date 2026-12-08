@@ -190,7 +190,7 @@ def optimal_pit_window(stints, total_laps, pit_loss_seconds=22):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='F1 Race Pace Model')
-    parser.add_argument('--year', type=int, default=2025)
+    parser.add_argument('--year', type=int, default=2026)
     parser.add_argument('--race', type=str, default='Bahrain')
     parser.add_argument('--driver', type=str, default='VER')
     args = parser.parse_args()

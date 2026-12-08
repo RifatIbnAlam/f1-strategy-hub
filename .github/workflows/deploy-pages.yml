@@ -20,9 +20,13 @@ concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
+# Runners are pinned rather than ubuntu-latest: when ubuntu-latest moved to
+# 26.04, Playwright 1.56 could no longer install Chromium there and the e2e
+# job (which gates deploys) failed on every run. Bump this deliberately,
+# together with Playwright, once both support the newer image.
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -68,7 +72,7 @@ jobs:
           path: frontend/build
 
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
@@ -106,7 +110,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [build, e2e]
 
     steps:

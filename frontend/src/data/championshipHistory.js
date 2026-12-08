@@ -53,7 +53,7 @@ export const F1_ERAS = [
   { id: 'ground-effect', name: 'Ground Effect Returns', years: [2022, 2025], color: '#FF8000',
     description: "Venturi-tunnel cars return. Verstappen's dominance, then McLaren's resurgence and Norris's first title." },
   { id: 'new-power', name: 'New Power Era', years: [2026, Math.max(2026, CURRENT_YEAR)], color: '#52E252',
-    description: 'Rebalanced ~50/50 hybrid power units, fully sustainable fuel, active aerodynamics, and new entrants Audi and Cadillac.' },
+    description: 'Rebalanced ~50/50 hybrid power units, sustainable fuel, active aero, Audi and Cadillac join. Antonelli becomes the youngest-ever champion.' },
 ];
 
 // ─── Records & milestones ──────────────────────────────────────────────────────
@@ -61,7 +61,7 @@ export const F1_ERAS = [
 export const DRIVER_RECORDS = [
   { label: 'Most Titles',         value: '7',        holders: 'Lewis Hamilton (2008, 2014–15, 2017–20) and Michael Schumacher (1994–95, 2000–04)', icon: '🏆' },
   { label: 'Most Consecutive',    value: '5',        holders: 'Michael Schumacher (2000–2004)', icon: '🔥' },
-  { label: 'Youngest Champion',   value: '23y 134d', holders: 'Sebastian Vettel (2010)', icon: '⚡' },
+  { label: 'Youngest Champion',   value: '20y 68d',  holders: 'Andrea Kimi Antonelli, clinched at the 2026 Mexico City GP (previous record: Sebastian Vettel, 23y 134d in 2010)', icon: '⚡' },
   { label: 'Oldest Champion',     value: '46y 41d',  holders: 'Juan Manuel Fangio (1957)', icon: '⏱' },
   { label: 'Closest Title Fight', value: '0.5 pts',  holders: '1984: Niki Lauda beat Alain Prost 72 to 71.5', icon: '🎯' },
   { label: 'Posthumous Champion', value: '1970',     holders: 'Jochen Rindt, the only posthumous champion, killed in practice at Monza', icon: '⭐' },
@@ -73,7 +73,7 @@ export const CONSTRUCTOR_RECORDS = [
   { label: 'First Champion',      value: '1958',     holders: 'Vanwall, the first constructors\' title ever awarded', icon: '⭐' },
   { label: 'One-Season Wonder',   value: '2009',     holders: 'Brawn GP won both titles in its only season', icon: '⚡' },
   { label: 'Ever-Present',        value: `${CURRENT_YEAR - 1950 + 1} seasons`, holders: 'Ferrari, the only team to compete in every season since 1950', icon: '📅' },
-  { label: 'Latest Champion',     value: '2024–25',  holders: 'McLaren, back-to-back after a 26-year drought', icon: '🎯' },
+  { label: 'Latest Champion',     value: '2026',     holders: "Mercedes, a ninth constructors' title and the first since 2021, in the first year of the new rules", icon: '🎯' },
 ];
 
 // ─── Driver Champions ──────────────────────────────────────────────────────────
@@ -153,7 +153,8 @@ export const DRIVER_CHAMPIONS = [
   { year: 2022, champion: 'Max Verstappen', nationality: 'Dutch', team: 'Red Bull Racing' },
   { year: 2023, champion: 'Max Verstappen', nationality: 'Dutch', team: 'Red Bull Racing' },
   { year: 2024, champion: 'Max Verstappen', nationality: 'Dutch', team: 'Red Bull Racing' },
-  { year: 2025, champion: 'Lando Norris', nationality: 'British', team: 'McLaren' }
+  { year: 2025, champion: 'Lando Norris', nationality: 'British', team: 'McLaren' },
+  { year: 2026, champion: 'Andrea Kimi Antonelli', nationality: 'Italian', team: 'Mercedes' }
 ];
 
 // ─── Constructor Champions ─────────────────────────────────────────────────────
@@ -225,5 +226,6 @@ export const CONSTRUCTOR_CHAMPIONS = [
   { year: 2022, champion: 'Red Bull Racing', nationality: 'Austrian' },
   { year: 2023, champion: 'Red Bull Racing', nationality: 'Austrian' },
   { year: 2024, champion: 'McLaren', nationality: 'British' },
-  { year: 2025, champion: 'McLaren', nationality: 'British' }
+  { year: 2025, champion: 'McLaren', nationality: 'British' },
+  { year: 2026, champion: 'Mercedes', nationality: 'German' }
 ];

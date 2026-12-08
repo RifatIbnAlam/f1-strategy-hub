@@ -268,7 +268,7 @@ def generate_race_report(session, top_n=5):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='F1 Telemetry Analysis')
-    parser.add_argument('--year', type=int, default=2025, help='Season year')
+    parser.add_argument('--year', type=int, default=2026, help='Season year')
     parser.add_argument('--race', type=str, default='Bahrain', help='Race name or round number')
     parser.add_argument('--session', type=str, default='R', choices=['FP1', 'FP2', 'FP3', 'Q', 'R'],
                         help='Session type')

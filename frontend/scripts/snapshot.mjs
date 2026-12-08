@@ -40,13 +40,33 @@ for (const name of ['snapshot', 'openf1', 'jolpica']) {
 // paginated lap-position pull that follows.
 const MIN_GAP_MS = process.env.SNAPSHOT_NO_THROTTLE ? {} : { 'api.openf1.org': 2100, 'api.jolpi.ca': 800 };
 const lastRequest = {};
+
+// Jolpica requires clients to send an identifying User-Agent (app name and
+// version) and blocks default ones such as Node's "node" with HTTP 403:
+// https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md
+const { version } = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const USER_AGENT = `Undercut/${version} (+https://github.com/RifatIbnAlam/f1-strategy-hub)`;
+
+// CI runners share IP addresses, so Jolpica's hourly limit can already be
+// partly spent by others and return HTTP 429 mid-season. The app's own
+// retries are tuned for an interactive page (about 2 s in total); here we
+// can afford to wait, so honour Retry-After or back off for up to ~2 minutes.
+const MAX_429_RETRIES = process.env.SNAPSHOT_NO_THROTTLE ? 0 : 5;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
 const realFetch = globalThis.fetch;
-globalThis.fetch = async (url, opts) => {
+globalThis.fetch = async (url, opts = {}) => {
   const host = new URL(url).host;
-  const wait = (lastRequest[host] || 0) + (MIN_GAP_MS[host] || 0) - Date.now();
-  if (wait > 0) await new Promise(r => setTimeout(r, wait));
-  lastRequest[host] = Date.now();
-  return realFetch(url, opts);
+  for (let attempt = 0; ; attempt++) {
+    const wait = (lastRequest[host] || 0) + (MIN_GAP_MS[host] || 0) - Date.now();
+    if (wait > 0) await sleep(wait);
+    lastRequest[host] = Date.now();
+    const res = await realFetch(url, { ...opts, headers: { 'User-Agent': USER_AGENT, ...opts.headers } });
+    if (res.status !== 429 || attempt >= MAX_429_RETRIES) return res;
+    const retryAfter = Number(res.headers.get('retry-after'));
+    const backoff = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 4000 * 2 ** attempt;
+    await sleep(Math.min(backoff, 60000));
+  }
 };
 
 const saved = new Map();

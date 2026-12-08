@@ -4,7 +4,7 @@
 
 [**Live site →**](https://rifatibnalam.github.io/f1-strategy-hub/) · [**Offline demo →**](https://rifatibnalam.github.io/f1-strategy-hub/?demo) (bundled data snapshot, no live APIs needed)
 
-Undercut pairs a lap-by-lap race strategy model with live data from every session since 2023. The model is fitted to real races and backtested on races it hasn't seen. It is stress-tested against random safety cars and searched exhaustively for the fastest plan. Around it sit live standings, car telemetry, race analysis and 76 years of championship history, plus Python scripts for deeper FastF1 work.
+Undercut pairs a lap-by-lap race strategy model with live data from every session since 2023. The model is fitted to real races and backtested on races it hasn't seen. It is stress-tested against random safety cars and searched exhaustively for the fastest plan. Around it sit live standings, car telemetry, race analysis and every championship since 1950, plus Python scripts for deeper FastF1 work.
 
 ![Strategy optimiser](docs/screenshots/optimiser.png)
 
@@ -137,9 +137,9 @@ Python analysis:
 ```bash
 cd analysis
 pip install -r requirements.txt
-python scripts/telemetry_analysis.py --year 2025 --race "Monza" --drivers NOR PIA LEC
-python scripts/race_pace_model.py --year 2025 --race "Monza" --driver NOR
-python scripts/qualifying_gap_analysis.py --year 2025 --races 10
+python scripts/telemetry_analysis.py --year 2026 --race "Monza" --drivers NOR PIA LEC
+python scripts/race_pace_model.py --year 2026 --race "Monza" --driver NOR
+python scripts/qualifying_gap_analysis.py --year 2026 --races 10
 ```
 
 Figures are written to `docs/images/`, and FastF1 caches data in `analysis/cache/`.

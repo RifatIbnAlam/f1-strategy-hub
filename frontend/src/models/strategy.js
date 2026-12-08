@@ -57,7 +57,12 @@ export const CIRCUIT_PRESETS = {
   hungaroring:   { name: 'Hungary — Hungaroring',            basePace:  79.5, totalLaps: 70, pitLoss: 20.5, fuelEffect: 0.032, scRate: 0.4 },
   zandvoort:     { name: 'Netherlands — Zandvoort',          basePace:  73.0, totalLaps: 72, pitLoss: 21.5, fuelEffect: 0.031, scRate: 0.8 },
   monza:         { name: 'Italy — Monza',                    basePace:  82.0, totalLaps: 53, pitLoss: 24.0, fuelEffect: 0.034, scRate: 0.5 },
+  // Added for the 2026 calendar. Pace and lap count come from a calibration
+  // fit of each track's 2026 race (OpenF1 laps); pit loss is the fitted value
+  // less the ~5 s the in/out-lap estimate overstates at Monza.
+  madring:       { name: 'Spain — Madring (Madrid)',         basePace:  96.0, totalLaps: 57, pitLoss: 22.0, fuelEffect: 0.034, scRate: 1.0 },
   baku:          { name: 'Azerbaijan — Baku',                basePace: 105.0, totalLaps: 51, pitLoss: 20.5, fuelEffect: 0.036, scRate: 1.2 },
+  sepang:        { name: 'Malaysia — Sepang (2026 Bahrain GP)', basePace: 99.0, totalLaps: 55, pitLoss: 25.0, fuelEffect: 0.035, scRate: 0.5 },
   singapore:     { name: 'Singapore — Marina Bay',           basePace:  94.0, totalLaps: 62, pitLoss: 28.5, fuelEffect: 0.036, scRate: 1.5 },
   cota:          { name: 'USA — Circuit of the Americas',    basePace:  97.0, totalLaps: 56, pitLoss: 20.5, fuelEffect: 0.036, scRate: 0.5 },
   mexico_city:   { name: 'Mexico — Hermanos Rodríguez',      basePace:  79.5, totalLaps: 71, pitLoss: 22.0, fuelEffect: 0.029, scRate: 0.6 },

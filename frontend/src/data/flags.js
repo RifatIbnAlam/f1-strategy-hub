@@ -33,6 +33,8 @@ const NATIONALITY_TO_CODE = {
   India:          'IN', Poland:         'PL', Belgium:        'BE',
   Sweden:         'SE', Ireland:        'IE', Portugal:       'PT',
   Russia:         'RU', Indonesia:      'ID',
+  Bulgarian:      'BG', Estonian:       'EE', Bulgaria:       'BG',
+  Estonia:        'EE',
 
   // Three-letter codes (OpenF1 `country_code` uses IOC-style codes)
   GBR: 'GB', NED: 'NL', MON: 'MC', ESP: 'ES', GER: 'DE', AUS: 'AU',
@@ -41,7 +43,7 @@ const NATIONALITY_TO_CODE = {
   ARG: 'AR', NZL: 'NZ', RSA: 'ZA', BEL: 'BE', SWE: 'SE', POL: 'PL',
   POR: 'PT', IND: 'IN', COL: 'CO', VEN: 'VE', IRL: 'IE', RUS: 'RU',
   INA: 'ID', IDN: 'ID', CHE: 'CH', DEU: 'DE', NLD: 'NL', MCO: 'MC',
-  DNK: 'DK', ZAF: 'ZA',
+  DNK: 'DK', ZAF: 'ZA', BUL: 'BG', BGR: 'BG', EST: 'EE',
 };
 
 /**

@@ -82,3 +82,23 @@ describe('OpenF1 helpers', () => {
     expect(uniqueDrivers([{ driver_number: 1 }, { driver_number: 1 }, { driver_number: 4 }])).toHaveLength(2);
   });
 });
+
+describe('championship history', () => {
+  const { DRIVER_CHAMPIONS, CONSTRUCTOR_CHAMPIONS, DRIVER_RECORDS } = require('./data/championshipHistory');
+
+  it('has one champion per season with no gaps', () => {
+    [DRIVER_CHAMPIONS, CONSTRUCTOR_CHAMPIONS].forEach(list => {
+      list.forEach((c, i) => { if (i) expect(c.year).toBe(list[i - 1].year + 1); });
+    });
+  });
+
+  it('records the 2026 champions', () => {
+    expect(DRIVER_CHAMPIONS[DRIVER_CHAMPIONS.length - 1]).toMatchObject({ year: 2026, champion: 'Andrea Kimi Antonelli', team: 'Mercedes' });
+    expect(CONSTRUCTOR_CHAMPIONS[CONSTRUCTOR_CHAMPIONS.length - 1]).toMatchObject({ year: 2026, champion: 'Mercedes' });
+    expect(DRIVER_RECORDS.find(r => r.label === 'Youngest Champion').holders).toMatch(/Antonelli/);
+  });
+
+  it('has a flag for every champion nationality', () => {
+    [...DRIVER_CHAMPIONS, ...CONSTRUCTOR_CHAMPIONS].forEach(c => expect(getFlag(c.nationality)).not.toBe(''));
+  });
+});

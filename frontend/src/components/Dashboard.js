@@ -226,6 +226,9 @@ export default function Dashboard() {
     [schedule, now]
   );
 
+  // Every round run and nothing left on the calendar: standings are final.
+  const seasonComplete = !!(schedule?.length && !nextRace && lastRace && Number(lastRace.round) === schedule.length);
+
   const leader = driverStandings?.[0];
   const topConstructor = constructorStandings?.[0];
   const gapToSecond = driverStandings?.[1]
@@ -246,7 +249,9 @@ export default function Dashboard() {
           F1 Analytics Dashboard
         </h1>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-          Live data from the {season} Formula 1 World Championship
+          {seasonComplete
+            ? `Final results of the ${season} Formula 1 World Championship`
+            : `Live data from the ${season} Formula 1 World Championship`}
         </p>
         {latestSession && (
           <div style={{
@@ -275,14 +280,14 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(150px, 45%), 1fr))', gap: 16, marginBottom: 32 }}>
         <StatCard
           icon={Trophy}
-          label="Championship Leader"
+          label={seasonComplete ? `${season} World Champion` : 'Championship Leader'}
           value={leader ? `${leader.Driver?.givenName?.[0]}. ${leader.Driver?.familyName}` : '...'}
-          sub={leader ? `${leader.points} pts${gapToSecond != null ? ` · +${gapToSecond} over P2` : ''}` : ''}
+          sub={leader ? `${leader.points} pts${gapToSecond == null ? '' : seasonComplete ? ` · won by ${gapToSecond} pts` : ` · +${gapToSecond} over P2`}` : ''}
           color="#D4A800"
         />
         <StatCard
           icon={Users}
-          label="Top Constructor"
+          label={seasonComplete ? "Constructors' Champion" : 'Top Constructor'}
           value={topConstructor?.Constructor?.name || '...'}
           sub={topConstructor ? `${topConstructor.points} pts` : ''}
           color={topConstructor ? getTeamColor(topConstructor.Constructor?.constructorId) : 'var(--accent)'}
@@ -300,7 +305,9 @@ export default function Dashboard() {
           value={nextRace ? formatCountdown(raceStart(nextRace).getTime() - now) : (schedule ? 'Complete' : '...')}
           sub={nextRace
             ? `${nextRace.raceName} · ${raceStart(nextRace).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}`
-            : `${season} Formula 1 World Championship`}
+            : seasonComplete
+              ? `${season} season over · next calendar appears once published`
+              : `${season} Formula 1 World Championship`}
           color="var(--accent)"
         />
       </div>
@@ -309,7 +316,7 @@ export default function Dashboard() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 24 }}>
         {/* Driver Standings */}
         <Card glow>
-          <SectionTitle icon={TrendingUp} title="Driver Standings" subtitle="Live championship points" />
+          <SectionTitle icon={TrendingUp} title="Driver Standings" subtitle={seasonComplete ? 'Final standings' : 'Live championship points'} />
           {driversLoading && <LoadingSpinner />}
           {driversError && <ErrorMessage message={driversError} />}
           {driverStandings && (
@@ -350,7 +357,7 @@ export default function Dashboard() {
 
         {/* Constructor Standings */}
         <Card>
-          <SectionTitle icon={Users} title="Constructor Standings" subtitle="Team championship" />
+          <SectionTitle icon={Users} title="Constructor Standings" subtitle={seasonComplete ? 'Final standings' : 'Team championship'} />
           {constLoading && <LoadingSpinner />}
           {constructorStandings && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>

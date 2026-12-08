@@ -190,7 +190,7 @@ def plot_gap_evolution(gap_df, output_name='gap_evolution.png'):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='F1 Qualifying Gap Analysis')
-    parser.add_argument('--year', type=int, default=2025)
+    parser.add_argument('--year', type=int, default=2026)
     parser.add_argument('--races', type=int, default=5, help='Number of races to analyze')
     args = parser.parse_args()
 

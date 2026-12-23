@@ -80,6 +80,21 @@ describe('buildPitStopRows', () => {
     expect(penalty.delta).toBeGreaterThan(ANOMALY_THRESHOLD_S);
     expect(penalty.anomalous).toBe(true);
   });
+
+  it('keeps red-flag suspensions out of the race median', () => {
+    // A lap-3 red flag: every car logs a ~30-minute "stop", outnumbering the
+    // real stops. Real stops must still be measured against each other.
+    const redFlag = [{ round: '1', stops: [
+      ...['a1', 'a2', 'b1', 'b2'].map(d => ({ driverId: d, lap: '3', duration: '30:42.5' })),
+      { driverId: 'a1', lap: '20', duration: '20.0' },
+      { driverId: 'b1', lap: '21', duration: '20.6' },
+    ] }];
+    const rf = buildPitStopRows(redFlag, races);
+    const real = rf.filter(r => r.lap !== 3);
+    expect(real.every(r => Math.abs(r.delta) < 1)).toBe(true);
+    expect(rf.filter(r => r.lap === 3).every(r => r.anomalous)).toBe(true);
+    expect(pitTrend(rf).every(p => Object.values(p).every(v => typeof v !== 'number' || Math.abs(v) < 60))).toBe(true);
+  });
 });
 
 describe('teamScorecard', () => {

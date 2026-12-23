@@ -302,7 +302,7 @@ export default function SectorAnalysis() {
           <h4 style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 10 }}>
             Best Sector Times
           </h4>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(160px, 100%), 1fr))', gap: 12 }}>
             {sectorData.bestSectors.map(s => {
               const faster = s.delta > 0 ? 1 : s.delta < 0 ? 2 : 0;
               const winColor = faster === 1 ? color1 : color2;

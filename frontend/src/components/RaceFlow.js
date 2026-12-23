@@ -396,7 +396,7 @@ export default function RaceFlow() {
                       <span style={{
                         width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0,
                       }} />
-                      <span style={{ fontSize: 12, color: 'var(--text-secondary)', width: 40 }}>
+                      <span style={{ fontSize: 12, color: 'var(--text-secondary)', width: 56, flexShrink: 0, whiteSpace: 'nowrap' }}>
                         {getFlag(d.nationality)} {d.code}
                       </span>
                       <div style={{ flex: 1, height: 6, background: 'var(--app-bg-alt)', borderRadius: 3, overflow: 'hidden' }}>

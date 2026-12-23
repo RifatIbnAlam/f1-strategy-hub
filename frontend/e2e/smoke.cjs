@@ -148,7 +148,7 @@ async function check(name, fn) {
     await go('ops');
     // Results render before the season's pit stops finish loading; wait for
     // the pit data rather than reading the card mid-load.
-    await page.getByText(/1 penalty or repair excluded/).waitFor();
+    await page.getByText(/1 excluded: penalties, repairs and red-flag stoppages/).waitFor();
     const fastest = page.getByText('Fastest pit crew').locator('xpath=ancestor::div[contains(@style,"border-radius: 12px")][1]');
     await fastest.getByText('Mercedes').waitFor();
   });

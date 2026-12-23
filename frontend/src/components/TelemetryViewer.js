@@ -16,7 +16,7 @@ const Card = ({ children, style }) => (
   <div style={{
     background: 'var(--panel-bg)',
     border: '1px solid var(--panel-border)',
-    borderRadius: 12, padding: 24, ...style,
+    borderRadius: 12, padding: 24, minWidth: 0, ...style,
   }}>{children}</div>
 );
 
@@ -29,7 +29,7 @@ const LapTimeTable = ({ laps, stints, selectedLap, onSelectLap }) => {
   const bestLap = validLaps.reduce((best, l) => l.lap_duration < best.lap_duration ? l : best, validLaps[0]);
 
   return (
-    <div style={{ maxHeight: 400, overflowY: 'auto' }}>
+    <div style={{ maxHeight: 400, overflow: 'auto' }}>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr style={{ borderBottom: '1px solid var(--panel-border)' }}>
@@ -267,7 +267,7 @@ export default function TelemetryViewer() {
               </label>
             </div>
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={lapChartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+              <LineChart data={lapChartData} margin={{ top: 5, right: 10, left: 0, bottom: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--panel-border)" />
                 <XAxis dataKey="lap" stroke="var(--text-muted)" fontSize={11} label={{ value: 'Lap', position: 'insideBottom', offset: -2, fill: 'var(--text-muted)', fontSize: 11 }} />
                 <YAxis stroke="var(--text-muted)" fontSize={11} domain={['auto', 'auto']}
@@ -277,7 +277,6 @@ export default function TelemetryViewer() {
                   labelFormatter={l => `Lap ${l}`}
                   formatter={(v) => [`${v.toFixed(3)}s`]}
                 />
-                <Legend formatter={toneLegend} wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey="time" stroke={driverColor} strokeWidth={2} dot={{ r: 2, fill: driverColor }} name="Lap Time" />
               </LineChart>
             </ResponsiveContainer>
@@ -289,7 +288,7 @@ export default function TelemetryViewer() {
               Sector Times
             </h3>
             <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={lapChartData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
+              <LineChart data={lapChartData} margin={{ top: 5, right: 10, left: 0, bottom: 12 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--panel-border)" />
                 <XAxis dataKey="lap" stroke="var(--text-muted)" fontSize={11} />
                 <YAxis stroke="var(--text-muted)" fontSize={11} domain={['auto', 'auto']} tickFormatter={v => `${v.toFixed(1)}s`} />

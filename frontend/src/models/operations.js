@@ -14,6 +14,10 @@
 // Stops this far above the race median are drive-through penalties, repairs
 // or red-flag stops, not crew execution. They're counted but not scored.
 export const ANOMALY_THRESHOLD_S = 12;
+// No real pit-lane pass takes this long. Longer entries are red-flag
+// suspensions logged as stops (every car "pits" for 20-40 minutes), so they
+// are kept out of the race median that every other stop is measured against.
+export const MAX_PIT_LANE_S = 120;
 // A stop more than this over the race median counts as "slow".
 export const SLOW_STOP_THRESHOLD_S = 1.0;
 
@@ -54,7 +58,8 @@ export function buildPitStopRows(seasonStops, races) {
     if (!race) continue;
     const teamOf = Object.fromEntries((race.Results || []).map(r => [r.Driver?.driverId, r.Constructor]));
     const durations = stops.map(s => parseDuration(s.duration)).filter(Number.isFinite);
-    const raceMedian = median(durations);
+    const plausible = durations.filter(d => d <= MAX_PIT_LANE_S);
+    const raceMedian = median(plausible.length ? plausible : durations);
     for (const s of stops) {
       const duration = parseDuration(s.duration);
       const team = teamOf[s.driverId];

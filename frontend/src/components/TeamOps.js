@@ -136,7 +136,7 @@ export default function TeamOps() {
           </select>
           {races && (
             <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-              {races.length} races · {rows.length} pit stops{anomalies ? ` (${anomalies} penalt${anomalies === 1 ? 'y or repair' : 'ies or repairs'} excluded)` : ''}
+              {races.length} races · {rows.length} pit stops{anomalies ? ` (${anomalies} excluded: penalties, repairs and red-flag stoppages)` : ''}
             </span>
           )}
           {pitData?.missing?.length > 0 && (

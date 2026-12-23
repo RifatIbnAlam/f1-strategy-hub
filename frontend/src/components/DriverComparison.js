@@ -9,8 +9,16 @@ import { getDriverStandings, getRaceResults, getSprintResults } from '../service
 import { getTeamColor, currentConstructor, distinctColor, tone } from '../data/constants';
 import { GitCompare, Search, Loader, Trophy, Flag, Award, TrendingUp } from 'lucide-react';
 import { getFlag } from '../data/flags';
+import { raceLabel } from '../data/raceLabels';
 import TeamBadge from './TeamBadge';
 import { toneLegend } from './chartUtils';
+
+// Tooltip header: full Grand Prix name, since the axis shows only flag + code.
+const raceTooltipLabel = (label, payload) => {
+  const p = payload?.[0]?.payload;
+  if (!p?.raceFull) return label;
+  return p.round ? `R${p.round} · ${p.raceFull}` : p.raceFull;
+};
 
 /* ─── Card Primitive ──────────────────────────────────────────────────────── */
 const Card = ({ children, style }) => (
@@ -34,7 +42,6 @@ const ChartTitle = ({ title, subtitle }) => (
 // the status string alone is not a reliable DNF signal.
 const isClassified = (r) => /^\d+$/.test(r?.positionText || '');
 
-const shortRaceName = (name) => name?.replace(' Grand Prix', '').substring(0, 10);
 
 /* ─── Driver Selector ────────────────────────────────────────────────────── */
 const DriverSelector = ({ drivers, selected, onSelect, label, color, exclude }) => (
@@ -237,7 +244,8 @@ export default function DriverComparison() {
       cum1 += parseFloat(r1?.points || 0) + sprintPoints(race.round, driver1Id);
       cum2 += parseFloat(r2?.points || 0) + sprintPoints(race.round, driver2Id);
       return {
-        race: shortRaceName(race.raceName),
+        race: raceLabel(race).label,
+        raceFull: race.raceName,
         round: parseInt(race.round),
         [name1]: cum1,
         [name2]: cum2,
@@ -257,7 +265,9 @@ export default function DriverComparison() {
       // Positive delta means driver1 finished higher (better)
       const delta = p2 - p1;
       return {
-        race: shortRaceName(race.raceName),
+        race: raceLabel(race).label,
+        raceFull: race.raceName,
+        round: parseInt(race.round),
         delta,
         winner: delta > 0 ? 1 : delta < 0 ? 2 : 0,
       };
@@ -376,9 +386,9 @@ export default function DriverComparison() {
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={pointsAccum} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--panel-border)" />
-                <XAxis dataKey="race" stroke="var(--text-muted)" fontSize={10} angle={-30} textAnchor="end" height={60} />
+                <XAxis dataKey="race" stroke="var(--text-muted)" fontSize={10} height={30} interval="preserveStartEnd" minTickGap={4} padding={{ left: 18, right: 18 }} />
                 <YAxis stroke="var(--text-muted)" fontSize={11} tickFormatter={v => `${v} pts`} />
-                <Tooltip contentStyle={tooltipStyle} labelFormatter={l => l} formatter={(v, n) => [`${v} pts`, n]} />
+                <Tooltip contentStyle={tooltipStyle} labelFormatter={raceTooltipLabel} formatter={(v, n) => [`${v} pts`, n]} />
                 <Line type="monotone" dataKey={name1} stroke={color1} strokeWidth={2.5} dot={{ r: 3, fill: color1 }} />
                 <Line type="monotone" dataKey={name2} stroke={color2} strokeWidth={2.5} dot={{ r: 3, fill: color2 }} />
                 <Legend formatter={toneLegend} wrapperStyle={{ fontSize: 12 }} />
@@ -395,14 +405,14 @@ export default function DriverComparison() {
             <ResponsiveContainer width="100%" height={280}>
               <BarChart data={deltaData} margin={{ top: 5, right: 10, left: 0, bottom: 5 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--panel-border)" />
-                <XAxis dataKey="race" stroke="var(--text-muted)" fontSize={10} angle={-30} textAnchor="end" height={60} />
+                <XAxis dataKey="race" stroke="var(--text-muted)" fontSize={10} height={30} interval="preserveStartEnd" minTickGap={4} />
                 <YAxis stroke="var(--text-muted)" fontSize={11}
                   tickFormatter={v => v > 0 ? `+${v}` : `${v}`}
                   label={{ value: 'Position delta', angle: -90, position: 'insideLeft', fill: 'var(--text-muted)', fontSize: 10 }}
                 />
                 <Tooltip
                   contentStyle={tooltipStyle}
-                  labelFormatter={l => l}
+                  labelFormatter={raceTooltipLabel}
                   formatter={(v) => {
                     const abs = Math.abs(v);
                     const who = v > 0 ? name1 : name2;

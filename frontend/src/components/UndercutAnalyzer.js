@@ -3,11 +3,12 @@ import { useApi } from '../hooks/useApi';
 import { getRaceSessions, getDrivers, getLaps, getStints, formatSessionLabel, uniqueDrivers as dedupeDrivers } from '../services/openf1';
 import { getOpenF1DriverColor, distinctColor, tone, textOn, TIRE_COMPOUNDS } from '../data/constants';
 import { getFlag } from '../data/flags';
+import { classifyPitWindow } from '../models/pitBattle';
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, ReferenceLine,
 } from 'recharts';
-import { ArrowDownUp, Loader, ChevronRight, AlertTriangle, CheckCircle } from 'lucide-react';
+import { ArrowDownUp, Loader, ChevronRight, CheckCircle } from 'lucide-react';
 
 /**
  * Time each driver crossed the line at the end of every lap, in ms.
@@ -164,19 +165,7 @@ export default function UndercutAnalyzer() {
 
       if (!gapBefore || !gapAfter) continue;
 
-      const gapChange = gapAfter.gap - gapBefore.gap;
-      // Positive gapChange = D2 lost time relative to D1
-      // If D1 pitted first and gapChange is negative → D1's undercut worked (gained time)
-      // If D1 pitted first and gapChange is positive → D1's undercut failed
-
-      const isUndercut = firstPitter === 1
-        ? gapChange < -0.3  // D1 pitted first and gained
-        : gapChange > 0.3;  // D2 pitted first and gained
-      const isOvercut = firstPitter === 1
-        ? gapChange > 0.3   // D1 pitted first but D2 gained by staying out
-        : gapChange < -0.3;
-
-      const effectiveGain = firstPitter === 1 ? -gapChange : gapChange;
+      const verdict = classifyPitWindow({ gapBefore: gapBefore.gap, gapAfter: gapAfter.gap, firstPitter });
 
       windows.push({
         firstPitLap,
@@ -184,9 +173,7 @@ export default function UndercutAnalyzer() {
         firstPitter,
         gapBefore: gapBefore.gap,
         gapAfter: gapAfter.gap,
-        gapChange,
-        effectiveGain,
-        type: isUndercut ? 'undercut' : isOvercut ? 'overcut' : 'neutral',
+        ...verdict,
         compoundBefore1: compound1[firstPitLap] || '?',
         compoundAfter1: compound1[secondPitLap + 1] || '?',
         compoundBefore2: compound2[firstPitLap] || '?',
@@ -220,7 +207,7 @@ export default function UndercutAnalyzer() {
           Undercut / Overcut Analyzer
         </h1>
         <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 4 }}>
-          Analyze pit strategy battles — detect undercuts, overcuts, and their effectiveness in real time
+          Analyze pit strategy battles — detect undercuts and overcuts from real race data and measure how much each one gained
         </p>
       </div>
 
@@ -246,10 +233,10 @@ export default function UndercutAnalyzer() {
             </select>
           </div>
           <div>
-            <label style={{ fontSize: 11, color: tone(color1), fontWeight: 600, letterSpacing: '1px', marginBottom: 6, display: 'block' }}>DRIVER 1</label>
+            <label style={{ fontSize: 11, color: d1Info ? tone(color1) : 'var(--text-muted)', fontWeight: 600, letterSpacing: '1px', marginBottom: 6, display: 'block' }}>DRIVER 1</label>
             <select value={driver1 || ''} onChange={e => setDriver1(parseInt(e.target.value, 10) || null)}
               disabled={!sessionKey}
-              style={{ width: '100%', background: 'var(--input-bg)', border: `1px solid ${color1}44`, borderRadius: 6, color: 'var(--text-primary)', padding: '8px 12px', fontSize: 13 }}>
+              style={{ width: '100%', background: 'var(--input-bg)', border: d1Info ? `1px solid ${color1}44` : '1px solid var(--input-border)', borderRadius: 6, color: 'var(--text-primary)', padding: '8px 12px', fontSize: 13 }}>
               <option value="">Select...</option>
               {uniqueDrivers.filter(d => d.driver_number !== driver2).map(d => (
                 <option key={d.driver_number} value={d.driver_number}>
@@ -259,10 +246,10 @@ export default function UndercutAnalyzer() {
             </select>
           </div>
           <div>
-            <label style={{ fontSize: 11, color: tone(color2), fontWeight: 600, letterSpacing: '1px', marginBottom: 6, display: 'block' }}>DRIVER 2</label>
+            <label style={{ fontSize: 11, color: d2Info ? tone(color2) : 'var(--text-muted)', fontWeight: 600, letterSpacing: '1px', marginBottom: 6, display: 'block' }}>DRIVER 2</label>
             <select value={driver2 || ''} onChange={e => setDriver2(parseInt(e.target.value, 10) || null)}
               disabled={!sessionKey}
-              style={{ width: '100%', background: 'var(--input-bg)', border: `1px solid ${color2}44`, borderRadius: 6, color: 'var(--text-primary)', padding: '8px 12px', fontSize: 13 }}>
+              style={{ width: '100%', background: 'var(--input-bg)', border: d2Info ? `1px solid ${color2}44` : '1px solid var(--input-border)', borderRadius: 6, color: 'var(--text-primary)', padding: '8px 12px', fontSize: 13 }}>
               <option value="">Select...</option>
               {uniqueDrivers.filter(d => d.driver_number !== driver1).map(d => (
                 <option key={d.driver_number} value={d.driver_number}>
@@ -353,16 +340,13 @@ export default function UndercutAnalyzer() {
                   const secondLabel = w.firstPitter === 1
                     ? (d2Info?.name_acronym || `#${driver2}`)
                     : (d1Info?.name_acronym || `#${driver1}`);
-                  const winnerColor = w.type === 'undercut'
-                    ? (w.firstPitter === 1 ? color1 : color2)
-                    : w.type === 'overcut'
-                      ? (w.firstPitter === 1 ? color2 : color1)
-                      : 'var(--text-soft)';
+                  const winnerColor = w.winner === 1 ? color1 : w.winner === 2 ? color2 : 'var(--text-soft)';
+                  const winnerLabel = w.winner === 1
+                    ? (d1Info?.name_acronym || `#${driver1}`)
+                    : (d2Info?.name_acronym || `#${driver2}`);
                   const typeIcon = w.type === 'neutral'
                     ? null
-                    : w.type === 'undercut'
-                      ? <CheckCircle size={14} color="var(--positive)" />
-                      : <AlertTriangle size={14} color="#D4A800" />;
+                    : <CheckCircle size={14} color={tone(winnerColor)} />;
 
                   return (
                     <div key={i} style={{
@@ -376,16 +360,17 @@ export default function UndercutAnalyzer() {
                           {typeIcon}
                           <span style={{
                             fontSize: 13, fontWeight: 700, color: 'var(--text-primary)',
-                            textTransform: 'capitalize',
                           }}>
-                            {w.type === 'neutral' ? 'No significant effect' : `${w.type} ${w.type === 'undercut' ? 'succeeded' : 'opportunity'}`}
+                            {w.type === 'neutral' ? 'No significant effect' : `${w.type === 'undercut' ? 'Undercut' : 'Overcut'} worked for ${winnerLabel}`}
                           </span>
                         </div>
                         <span style={{
                           fontSize: 12, fontWeight: 700, color: tone(winnerColor),
                           fontFamily: "'JetBrains Mono', monospace",
                         }}>
-                          {w.effectiveGain > 0 ? '+' : ''}{w.effectiveGain.toFixed(3)}s
+                          {w.type === 'neutral'
+                            ? `${w.gapChange >= 0 ? '+' : ''}${w.gapChange.toFixed(3)}s`
+                            : `${winnerLabel} +${w.gain.toFixed(3)}s`}
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>

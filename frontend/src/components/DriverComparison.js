@@ -341,7 +341,9 @@ export default function DriverComparison() {
 
       {/* Comparison Content */}
       {driver1 && driver2 ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: 24 }}>
+        // At most two columns: the stats and result-distribution cards share a
+        // row and every chart below spans it, so a third track would sit empty.
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(max(340px, calc((100% - 24px) / 2)), 100%), 1fr))', gap: 24 }}>
 
           {/* ── Stats Card ─────────────────────────────────────────────────── */}
           <Card>
